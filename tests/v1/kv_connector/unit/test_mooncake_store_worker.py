@@ -1058,12 +1058,14 @@ def test_requester_worker_init_uses_positional_setup(tmp_path, monkeypatch):
                 "device_name": "mlx5_0",
                 "master_server_address": "10.0.0.7:50051",
                 "enable_offload": True,
+                "tenant_id": "service-a",
             },
         ),
     )
     w = worker.MooncakeStoreWorker(_make_vllm_config(), _make_kv_cache_config())
 
     assert not hasattr(w, "_isolate_offload_resources")
+    assert store.setup.call_args.kwargs == {"tenant_id": "service-a"}
     assert store.setup.call_args.args == (
         "10.0.0.7",
         "http://metadata/endpoint",
@@ -2092,6 +2094,7 @@ def test_topology_embedded_cpu_only(tmp_path, monkeypatch):
     w = worker.MooncakeStoreWorker(_make_vllm_config(), _make_kv_cache_config())
 
     # setup() receives global_segment_size=4 GiB (rank contributes a segment).
+    assert store.setup.call_args.kwargs == {}
     assert store.setup.call_args.args == (
         "10.0.0.7",
         "http://metadata/endpoint",
